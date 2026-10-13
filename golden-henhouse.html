@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Golden Henhouse</title>
+<style>
+  :root {
+    --wood: #c98a4a;
+    --wood-light: #f0d4ac;
+    --wood-dark: #8a5a2a;
+    --wood-rivet: #6e451f;
+    --fox: #e8541e;
+    --fox-dark: #b53c0f;
+    --egg-gold: #ffd93b;
+    --egg-gold-dark: #e3b800;
+    --sky1: #ffb27a;
+    --sky2: #ffe0b8;
+    --panel: rgba(30, 12, 2, 0.80);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    overflow: hidden;
+    background: #2b241e;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ====== FULL-PAGE BARN FRAME ====== */
+  #trailer {
+    position: fixed;
+    inset: 0;
+    padding: 86px 34px 34px 34px;   /* top larger for roof + sign */
+    background:
+      linear-gradient(180deg, var(--wood-light) 0%, var(--wood) 14%, var(--wood-dark) 100%);
+    border-radius: 46px;
+    box-shadow:
+      inset 0 0 0 4px #a56a34,
+      inset 0 0 40px rgba(255,235,200,0.45),
+      inset 0 -30px 60px rgba(0,0,0,0.22);
+  }
+  /* plank seam highlight lines on the barn wood */
+  #trailer::before {
+    content: "";
+    position: absolute;
+    top: 70px; bottom: 20px; left: 14px; right: 14px;
+    border-radius: 30px;
+    pointer-events: none;
+    box-shadow:
+      inset 0 2px 0 rgba(255,235,200,0.5),
+      inset 0 -2px 0 rgba(0,0,0,0.18);
+  }
+  /* nail heads around the inner edge */
+  .rivet-row { position: absolute; display: flex; justify-content: space-between; pointer-events: none; }
+  .rivet-row.top { top: 70px; left: 40px; right: 40px; }
+  .rivet-row.bottom { bottom: 18px; left: 40px; right: 40px; }
+  .rivet-col { position: absolute; top: 80px; bottom: 24px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+  .rivet-col.left { left: 16px; }
+  .rivet-col.right { right: 16px; }
+  .rivet {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #ffe6c8, var(--wood-rivet) 70%, #4a2d12);
+    box-shadow: 0 1px 1px rgba(0,0,0,0.3);
+  }
+
+  /* ====== ROOF AWNING + SIGN across the top ====== */
+  #awning {
+    position: absolute;
+    top: 10px; left: 30px; right: 30px;
+    height: 54px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #awning .stripes {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, #e8541e 0 34px, #fff 34px 68px);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.25);
+    clip-path: polygon(0 0,100% 0,100% 62%,
+      97% 100%,94% 62%,91% 100%,88% 62%,85% 100%,82% 62%,79% 100%,76% 62%,73% 100%,
+      70% 62%,67% 100%,64% 62%,61% 100%,58% 62%,55% 100%,52% 62%,49% 100%,46% 62%,
+      43% 100%,40% 62%,37% 100%,34% 62%,31% 100%,28% 62%,25% 100%,22% 62%,19% 100%,
+      16% 62%,13% 100%,10% 62%,7% 100%,4% 62%,1% 100%,0 62%);
+  }
+  #sign {
+    position: relative;
+    z-index: 5;
+    background: linear-gradient(180deg,#fff1dc,#ffcf9a);
+    border: 3px solid var(--fox-dark);
+    border-radius: 12px;
+    padding: 3px 20px 5px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transform: translateY(6px);
+  }
+  #sign .title {
+    font-weight: 900; font-size: clamp(16px, 3vw, 26px);
+    color: #7a2d0a; letter-spacing: 1px; line-height: 1;
+    text-shadow: 0 1px 0 #fff;
+  }
+  #sign .sub { font-size: clamp(9px,1.4vw,12px); font-style: italic; color: #9a4a1a; }
+
+  /* ====== INNER PLAYFIELD (the view inside the henhouse) ====== */
+  #game {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 28px;
+    overflow: hidden;
+    background:
+      linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 48%, #e8d79a 68%, #b89a4e 100%);
+    box-shadow: inset 0 0 0 3px rgba(0,0,0,0.15);
+  }
+
+  /* sun */
+  #sun {
+    position: absolute; top: 20px; right: 40px;
+    width: 70px; height: 70px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #fff2c0, #ffb84b 70%, #ff8a1e);
+    box-shadow: 0 0 40px rgba(255,160,60,0.7);
+    z-index: 1;
+  }
+  .cloud {
+    position: absolute; background: #fff; border-radius: 50%;
+    opacity: 0.9; filter: blur(0.4px);
+    box-shadow: 42px 10px 0 -5px #fff, -42px 12px 0 -8px #fff, 16px -18px 0 -4px #fff;
+    pointer-events: none; z-index: 1;
+  }
+  /* distant hills */
+  #hills { position: absolute; left: 0; right: 0; bottom: 30%; height: 22%; z-index: 1; pointer-events: none; }
+  #hills svg { position: absolute; bottom: 0; height: 100%; display: block; }
+  #hills .far { opacity: 0.55; }
+  #hills .near { opacity: 0.8; }
+
+  /* hanging lantern strings from the top */
+  #vines { position: absolute; left: 0; right: 0; top: 0; height: 55%; z-index: 2; pointer-events: none; }
+  #vines .vine { position: absolute; top: -4px; width: 32px; transform-origin: top center; animation: vineSway 4.5s ease-in-out infinite; }
+  #vines .vine svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.15)); }
+  @keyframes vineSway { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+
+  /* background hay bales along the tree line */
+  #bushes { position: absolute; left: 0; right: 0; bottom: 28%; height: 20%; z-index: 2; pointer-events: none; }
+  #bushes .bush { position: absolute; bottom: 0; }
+  #bushes .bush svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.12)); }
+
+  /* ground strip */
+  #ground {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 30%;
+    background: linear-gradient(180deg, #cbab5e 0%, #ad8f44 55%, #8f7533 100%);
+    z-index: 2;
+    box-shadow: inset 0 3px 0 rgba(255,245,210,0.25);
+  }
+  /* strawy fringe along the top edge of the ground */
+  #ground::before {
+    content: ""; position: absolute; top: -11px; left: 0; right: 0; height: 14px;
+    background:
+      radial-gradient(circle at 10px 14px, #c6a24a 7px, transparent 8px) 0 0/22px 14px repeat-x;
+  }
+  /* scattered scenery sitting on the ground */
+  #scenery { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; z-index: 3; pointer-events: none; }
+  #scenery > div { position: absolute; bottom: 0; }
+  #scenery svg { display: block; width: 100%; height: auto; }
+
+  /* ====== Atmosphere: warm light shafts ====== */
+  #rays {
+    position: absolute; top: -10%; right: 8%; width: 60%; height: 90%;
+    z-index: 2; pointer-events: none; transform-origin: top right;
+    background:
+      conic-gradient(from 200deg at 100% 0,
+        transparent 0 6deg, rgba(255,210,150,0.22) 6deg 10deg,
+        transparent 10deg 18deg, rgba(255,210,150,0.16) 18deg 22deg,
+        transparent 22deg 30deg, rgba(255,210,150,0.20) 30deg 34deg,
+        transparent 34deg 44deg, rgba(255,210,150,0.14) 44deg 48deg,
+        transparent 48deg 90deg);
+    mix-blend-mode: screen;
+    animation: rayPulse 6s ease-in-out infinite;
+  }
+  @keyframes rayPulse { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+  /* soft vignette for depth */
+  #vignette {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    box-shadow: inset 0 0 140px rgba(60,30,10,0.22);
+  }
+  /* day -> dusk tint that deepens as time runs out */
+  #dusk {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+    background: linear-gradient(180deg, rgba(255,100,40,0.0) 0%, rgba(200,70,40,0.35) 45%, rgba(80,30,70,0.5) 100%);
+    transition: opacity 0.8s linear;
+    mix-blend-mode: multiply;
+  }
+
+  /* ====== Wildlife ====== */
+  #sky-life { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+  .butterfly { position: absolute; width: 34px; height: 28px; }
+  .butterfly svg { width: 100%; height: 100%; display: block; }
+  .butterfly.fly1 { animation: flyPath1 14s linear infinite; }
+  .butterfly.fly2 { animation: flyPath2 19s linear infinite; }
+  @keyframes flyPath1 {
+    0%   { left: -6%; top: 40%; }
+    25%  { left: 28%; top: 28%; }
+    50%  { left: 55%; top: 46%; }
+    75%  { left: 80%; top: 30%; }
+    100% { left: 108%; top: 42%; }
+  }
+  @keyframes flyPath2 {
+    0%   { left: 108%; top: 24%; transform: scaleX(-1); }
+    50%  { left: 46%; top: 38%; transform: scaleX(-1); }
+    100% { left: -8%; top: 20%; transform: scaleX(-1); }
+  }
+
+  .bird { position: absolute; width: 54px; height: 36px; }
+  .bird svg { width: 100%; height: 100%; display: block; }
+  .bird.flyB { animation: birdPath 22s linear infinite; }
+  @keyframes birdPath {
+    0%   { left: -10%; top: 14%; }
+    50%  { top: 9%; }
+    100% { left: 112%; top: 16%; }
+  }
+
+  .leaf { position: absolute; width: 22px; height: 30px; top: -40px; z-index: 3; }
+  .leaf svg { width: 100%; height: 100%; display: block; }
+  @keyframes leafFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    8%   { opacity: 1; }
+    100% { transform: translateY(var(--fall)) translateX(var(--drift)) rotate(540deg); opacity: 0.9; }
+  }
+
+  /* ====== Lanterns (replace torches) ====== */
+  #torches { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 6; pointer-events: none; }
+  #torches .torch { position: absolute; bottom: 0; width: 34px; }
+  #torches .torch svg { width: 100%; height: auto; display: block;
+    filter: drop-shadow(0 0 10px rgba(255,170,50,0.5)); }
+
+  /* ====== Wooden counter at the base (left side) ====== */
+  #counter {
+    position: absolute; left: 8px; bottom: -4px;
+    width: min(300px, 38%); z-index: 7; pointer-events: none;
+  }
+  #counter svg { width: 100%; height: auto; display: block;
+    filter: drop-shadow(0 4px 5px rgba(0,0,0,0.3)); }
+  /* live cash tally shown on the counter sign */
+  #counterTally {
+    position: absolute; left: 10px; bottom: 6px; z-index: 7;
+    width: min(300px, 38%); text-align: center; pointer-events: none;
+    font-weight: 900; font-size: clamp(13px, 2vw, 18px); color: #4a2a08;
+    text-shadow: 0 1px 0 rgba(255,235,200,0.5);
+  }
+
+  /* ====== HUD ====== */
+  #hud {
+    position: absolute; top: 8px; left: 0; right: 0;
+    z-index: 10; display: flex; justify-content: center;
+    gap: 8px; flex-wrap: wrap; padding: 0 10px; pointer-events: none;
+  }
+  .hud-pill {
+    background: var(--panel); color: #ffd9a8;
+    padding: 6px 13px; border-radius: 999px;
+    font-weight: 800; font-size: 14px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    white-space: nowrap; display: flex; align-items: center; gap: 5px;
+  }
+  #timerPill.low { background: #c0392b; color:#fff; animation: pulse 0.8s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.08); } }
+  .hud-icon { width: 16px; height: 16px; display: inline-block; }
+
+  /* ====== NESTS + EGGS ====== */
+  #orchard {
+    position: absolute; left: 0; right: 0; top: 44px; bottom: 0;
+    z-index: 3;
+    display: flex; justify-content: space-around; align-items: flex-end;
+    padding: 0 2% 0;
+  }
+  .tree {
+    position: relative;
+    width: 31%;
+    height: 90%;
+    display: flex; justify-content: center;
+  }
+  .tree .trunk-svg { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 100%; width: auto; z-index: 1; overflow: visible; }
+  .bunch {
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 96%;
+    display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start;
+    gap: 4px 2px;
+    z-index: 2;
+  }
+  .banana {
+    border: none; background: transparent; padding: 0; cursor: pointer;
+    width: 42%; max-width: 110px; aspect-ratio: 1/1;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.12s ease;
+    filter: drop-shadow(0 3px 2px rgba(0,0,0,0.3));
+    transform-origin: center;
+    animation: sway 2.6s ease-in-out infinite;
+  }
+  .banana svg { width: 100%; height: 100%; display: block; }
+  @keyframes sway {
+    0%,100% { transform: translateY(0) rotate(-1.5deg); }
+    50% { transform: translateY(-2px) rotate(1.5deg); }
+  }
+  .banana:hover:not(:disabled) { transform: scale(1.18) rotate(-4deg); z-index: 5; }
+  .banana:active:not(:disabled) { transform: scale(0.92); }
+  .banana:disabled { cursor: default; }
+  .banana.peeling { animation: peel 0.45s ease forwards; }
+  @keyframes peel {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.45) rotate(14deg); }
+    100% { transform: scale(0) rotate(40deg); opacity: 0; }
+  }
+
+  .reveal-float {
+    position: absolute; z-index: 30; font-size: 24px; font-weight: 900;
+    pointer-events: none; animation: floatUp 1s ease forwards;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.45); white-space: nowrap;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(0.6); opacity: 0; }
+    20% { opacity: 1; transform: translateY(-6px) scale(1.2); }
+    100% { transform: translateY(-64px) scale(1); opacity: 0; }
+  }
+
+  /* ====== FOX ====== */
+  #ape {
+    position: absolute; bottom: 2px; left: 50%;
+    transform: translateX(-50%);
+    width: 92px; height: 92px; z-index: 8;
+    transition: transform 0.08s linear; pointer-events: none;
+  }
+  #apeBody { width: 100%; height: 100%; display: block;
+    filter: drop-shadow(0 5px 4px rgba(0,0,0,0.35));
+    animation: idleBob 1.1s ease-in-out infinite; transform-origin: bottom center; }
+  @keyframes idleBob {
+    0%,100% { transform: translateY(0) scaleX(1); }
+    50% { transform: translateY(-5px) scaleX(1.05); }
+  }
+  #ape.hopping #apeBody { animation: hop 0.2s ease; }
+  @keyframes hop {
+    0% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-18px) scale(1.12) rotate(-6deg); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  #ape.respawning #apeBody { animation: blink 0.3s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0.25; } }
+
+  /* ====== Screen shake ====== */
+  #game.shake { animation: shake 0.6s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes shake {
+    10%,90% { transform: translate(-2px,1px); }
+    20%,80% { transform: translate(5px,-2px); }
+    30%,50%,70% { transform: translate(-9px,2px); }
+    40%,60% { transform: translate(9px,-1px); }
+  }
+
+  /* ====== Fallers (bonus round) ====== */
+  .faller { position: absolute; z-index: 20; width: 54px; height: 54px;
+    pointer-events: none; filter: drop-shadow(0 3px 2px rgba(0,0,0,0.3)); }
+  .faller svg { width: 100%; height: 100%; display: block; }
+
+  /* ====== Rotten egg dropping to the ground (dud) ====== */
+  .rotten-drop {
+    position: absolute; z-index: 19; width: 64px; height: 64px;
+    pointer-events: none; filter: drop-shadow(0 3px 2px rgba(0,0,0,0.3));
+    animation: rottenFall 1.3s cubic-bezier(.5,.05,.9,.6) forwards;
+  }
+  .rotten-drop svg { width: 100%; height: 100%; display: block; }
+  @keyframes rottenFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    70%  { opacity: 1; }
+    88%  { transform: translateY(var(--drop)) rotate(220deg); }
+    /* splat on the ground */
+    94%  { transform: translateY(var(--drop)) rotate(220deg) scale(1.25, 0.6); }
+    100% { transform: translateY(var(--drop)) rotate(220deg) scale(1.1, 0.7); opacity: 0; }
+  }
+  .splat {
+    position: absolute; z-index: 18; pointer-events: none;
+    width: 46px; height: 14px; border-radius: 50%;
+    background: radial-gradient(ellipse at center, #c9b57a 0%, #9a8450 60%, transparent 72%);
+    opacity: 0; animation: splatShow 1.6s ease forwards; animation-delay: 1.1s;
+  }
+  @keyframes splatShow { 0% { opacity: 0; transform: scale(0.4); } 25% { opacity: 0.85; transform: scale(1); } 100% { opacity: 0; } }
+
+  /* ====== Dancing-rooster host (bonus round, side) ====== */
+  #dancer {
+    position: absolute; right: 10px; top: 46%; transform: translateY(-50%);
+    z-index: 22; width: 90px; text-align: center; pointer-events: none;
+    display: none;
+  }
+  #dancer.show { display: block; }
+  #dancer svg { width: 90px; height: 135px; display: block; margin: 0 auto;
+    filter: drop-shadow(0 4px 3px rgba(0,0,0,0.35));
+    transform-origin: bottom center; animation: dance 0.42s ease-in-out infinite; }
+  @keyframes dance {
+    0%   { transform: rotate(-9deg) translateY(0); }
+    25%  { transform: rotate(0deg) translateY(-8px); }
+    50%  { transform: rotate(9deg) translateY(0); }
+    75%  { transform: rotate(0deg) translateY(-8px); }
+    100% { transform: rotate(-9deg) translateY(0); }
+  }
+  #dancerCount {
+    margin-top: 2px; font-weight: 900; font-size: 30px; color: #e8541e;
+    text-shadow: 0 2px 0 #fff, 0 3px 6px rgba(0,0,0,0.3);
+    animation: countPop 1s ease-in-out infinite;
+  }
+  @keyframes countPop { 0%,100% { transform: scale(1); } 20% { transform: scale(1.3); } }
+
+  /* ====== Overlays ====== */
+  .overlay {
+    position: absolute; inset: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; background: rgba(30,15,5,0.8);
+    backdrop-filter: blur(3px); padding: 20px;
+  }
+  .overlay.hidden { display: none; }
+  .card {
+    background: linear-gradient(180deg, #fff3e1, #ffd9b0);
+    border: 4px solid var(--fox-dark); border-radius: 18px;
+    padding: 26px 28px; max-width: 540px; width: 100%;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5); color: #5a2a00;
+    max-height: 90%; overflow-y: auto;
+  }
+  .card h1 { margin: 0 0 6px; font-size: 28px; }
+  .card h2 { margin: 0 0 10px; font-size: 23px; }
+  .card p { margin: 7px 0; font-size: 14.5px; line-height: 1.45; }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px;
+    text-align: left; margin: 14px 0; font-size: 13.5px; }
+  .legend div { background: rgba(255,255,255,0.55); border-radius: 8px;
+    padding: 6px 8px; display: flex; align-items: center; gap: 7px; }
+  .legend svg { width: 22px; height: 22px; flex: 0 0 22px; }
+  button.btn {
+    margin-top: 14px; background: var(--fox); color: #fff;
+    border: none; font-weight: 900; font-size: 18px;
+    padding: 12px 26px; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 4px 0 #933009; transition: transform 0.1s, box-shadow 0.1s;
+  }
+  button.btn:hover { transform: translateY(-2px); }
+  button.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #933009; }
+
+  #bonusBanner {
+    position: absolute; top: 44px; left: 50%; transform: translateX(-50%);
+    z-index: 50; background: #e8541e; color: #fff; font-weight: 900;
+    font-size: 16px; padding: 7px 16px; border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    animation: bob 0.5s ease infinite alternate; pointer-events: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  #bonusBanner.hidden { display: none; }
+  #bonusBar { width: 90px; height: 8px; background: rgba(255,255,255,0.4);
+    border-radius: 5px; overflow: hidden; }
+  #bonusFill { height: 100%; width: 100%; background: #fff; }
+  @keyframes bob { to { transform: translateX(-50%) translateY(-6px); } }
+
+  #hint {
+    position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%);
+    z-index: 9; font-size: 11px; color: rgba(0,0,0,0.5);
+    pointer-events: none; background: rgba(255,235,200,0.35);
+    padding: 1px 8px; border-radius: 8px;
+  }
+
+  #credit {
+    position: absolute; bottom: 4px; right: 8px;
+    z-index: 9; font-size: 10px; font-weight: 700;
+    color: rgba(60,30,10,0.55); pointer-events: none;
+    background: rgba(255,235,200,0.3); padding: 1px 7px; border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Hidden SVG symbol library ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <style>
+    /* Animations defined INSIDE the svg so they apply to <use> instances */
+    .flame { transform-origin: 20px 38px; animation: svgFlicker 0.18s ease-in-out infinite alternate; }
+    @keyframes svgFlicker {
+      0%   { transform: scale(1,1); opacity: 0.9; }
+      100% { transform: scale(1.12,0.9); opacity: 1; }
+    }
+    .wing-l, .wing-r { transform-origin: 24px 20px; animation: svgFlutter 0.22s ease-in-out infinite alternate; }
+    @keyframes svgFlutter { to { transform: scaleX(0.5); } }
+    .bird-wing { transform-origin: 20px 22px; animation: svgFlap 0.5s ease-in-out infinite alternate; }
+    @keyframes svgFlap { to { transform: rotate(28deg); } }
+  </style>
+  <defs>
+    <!-- Egg (unopened, in nest) — glossy cream egg -->
+    <symbol id="svg-banana" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="36" rx="19" ry="25" fill="#fff4e0" stroke="#b58a52" stroke-width="3"/>
+      <!-- bright highlight -->
+      <ellipse cx="25" cy="26" rx="6" ry="9" fill="#ffffff" opacity="0.8"/>
+      <!-- lower shadow for roundness -->
+      <path d="M20 44 C26 56 40 56 46 44" fill="none" stroke="#e0bf8a" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+    </symbol>
+
+    <!-- Rotten egg (dud) — grey-green & cracked -->
+    <symbol id="svg-rotten" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="36" rx="19" ry="25" fill="#aeb08a" stroke="#5c5a3a" stroke-width="3"/>
+      <path d="M30 14 L34 26 L26 32 L36 40 L30 50" fill="none" stroke="#5c5a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#6e6c46">
+        <ellipse cx="24" cy="30" rx="3" ry="2.4"/>
+        <ellipse cx="40" cy="42" rx="3.4" ry="2.6"/>
+        <circle cx="34" cy="24" r="1.6"/>
+      </g>
+      <!-- stink lines -->
+      <path d="M22 10 q3 -4 0 -8 M32 8 q3 -4 0 -8 M42 10 q3 -4 0 -8" stroke="#8a8a5a" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.7"/>
+    </symbol>
+
+    <!-- Roast chicken (bonus round loot) -->
+    <symbol id="svg-bread" viewBox="0 0 64 64">
+      <!-- body -->
+      <path d="M12 42 C12 28 18 20 32 20 C46 20 52 28 52 42 L52 46 C52 49 50 50 47 50 L17 50 C14 50 12 49 12 46 Z"
+            fill="#d79a57" stroke="#9a6a2a" stroke-width="2" stroke-linejoin="round"/>
+      <!-- roasted dome -->
+      <path d="M12 42 C12 24 18 16 32 16 C46 16 52 24 52 42 C52 34 44 30 32 30 C20 30 12 34 12 42 Z"
+            fill="#e8b878"/>
+      <!-- drumstick legs -->
+      <path d="M20 48 l-6 8 l5 2 l4 -8 Z" fill="#c98a4a" stroke="#9a6a2a" stroke-width="1.6"/>
+      <path d="M44 48 l6 8 l-5 2 l-4 -8 Z" fill="#c98a4a" stroke="#9a6a2a" stroke-width="1.6"/>
+      <ellipse cx="13" cy="57" rx="3" ry="2" fill="#fff" stroke="#ccc" stroke-width="1"/>
+      <ellipse cx="51" cy="57" rx="3" ry="2" fill="#fff" stroke="#ccc" stroke-width="1"/>
+      <!-- shine -->
+      <path d="M22 24 C28 22 38 22 44 24" stroke="#f4d8a8" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Dancing rooster character (bonus round host) -->
+    <symbol id="svg-dancer" viewBox="0 0 80 120">
+      <!-- legs -->
+      <g stroke="#e0a52a" stroke-width="5" stroke-linecap="round">
+        <line x1="38" y1="92" x2="26" y2="112"/>
+        <line x1="46" y1="92" x2="60" y2="110"/>
+      </g>
+      <!-- feet -->
+      <path d="M26 112 l-6 2 m6 -2 l-2 6 m2 -6 l5 3" stroke="#c88a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M60 110 l6 2 m-6 -2 l2 6 m-2 -6 l-5 3" stroke="#c88a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <!-- wings (one up, one out — dancing!) -->
+      <g stroke="#b53c0f" stroke-width="7" stroke-linecap="round">
+        <line x1="30" y1="56" x2="10" y2="40"/>
+        <line x1="52" y1="56" x2="72" y2="34"/>
+      </g>
+      <!-- wing tips -->
+      <circle cx="9" cy="39" r="5" fill="#e8541e"/>
+      <circle cx="73" cy="33" r="5" fill="#e8541e"/>
+      <!-- body -->
+      <path d="M30 16 C22 26 22 50 30 72 C36 86 50 90 58 84 C64 80 60 70 54 68
+               C44 64 38 46 40 28 C41 20 38 14 34 14 C31 14 30 14 30 16 Z"
+            fill="#e8541e" stroke="#933009" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M34 22 C33 42 41 62 55 72" fill="none" stroke="#ff8a4a" stroke-width="3" stroke-linecap="round"/>
+      <!-- comb (red crest) -->
+      <path d="M30 14 q-3 -8 3 -8 q0 6 5 4 q0 6 4 2" fill="#d42020" stroke="#9a1414" stroke-width="1.5"/>
+      <!-- beak -->
+      <path d="M30 34 l-10 2 l9 4 Z" fill="#f4b000" stroke="#c88a00" stroke-width="1"/>
+      <!-- wattle -->
+      <path d="M28 40 q-3 5 0 8 q3 -3 4 -6 Z" fill="#d42020"/>
+      <!-- eye -->
+      <circle cx="34" cy="30" r="2.6" fill="#2a1a0e"/>
+      <circle cx="35" cy="29" r="0.9" fill="#fff"/>
+    </symbol>
+
+    <!-- Henhouse / coop post with roosts — replaces the palm tree -->
+    <symbol id="svg-palm" viewBox="0 0 220 300">
+      <!-- back post -->
+      <rect x="96" y="70" width="28" height="230" rx="4" fill="#b5793b" stroke="#7d4f21" stroke-width="3"/>
+      <path d="M100 72 l4 0 l0 226 l-4 0 Z" fill="#8a5c30" opacity="0.4"/>
+      <!-- plank seams on post -->
+      <path d="M98 120 l24 0 M98 160 l24 0 M98 200 l24 0 M98 240 l24 0"
+            stroke="#7d4f21" stroke-width="2.5" opacity="0.6"/>
+      <!-- coop roof -->
+      <path d="M40 86 L110 44 L180 86 Z" fill="#c0392b" stroke="#8a2318" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M40 86 L180 86 L172 98 L48 98 Z" fill="#8a5c30" stroke="#5c3d1e" stroke-width="3"/>
+      <!-- coop box body -->
+      <rect x="52" y="98" width="116" height="78" rx="6" fill="#d79a57" stroke="#7d4f21" stroke-width="4"/>
+      <!-- round entry hole -->
+      <circle cx="110" cy="140" r="20" fill="#4a2d12" stroke="#3a2410" stroke-width="3"/>
+      <circle cx="110" cy="140" r="12" fill="#2a1808"/>
+      <!-- little ramp -->
+      <path d="M94 176 L74 196 L96 196 L116 176 Z" fill="#b5793b" stroke="#7d4f21" stroke-width="2.5"/>
+      <g stroke="#7d4f21" stroke-width="2" opacity="0.6">
+        <line x1="80" y1="186" x2="100" y2="186"/>
+        <line x1="86" y1="192" x2="106" y2="192"/>
+      </g>
+      <!-- straw tuft at base -->
+      <g fill="#d9bf6a" stroke="#b89a3a" stroke-width="1.5">
+        <path d="M86 300 C84 282 90 268 86 258 C96 266 98 282 100 300 Z"/>
+        <path d="M110 300 C108 278 114 266 112 256 C122 266 122 284 124 300 Z"/>
+        <path d="M132 300 C132 282 138 270 142 262 C142 280 138 290 140 300 Z"/>
+      </g>
+    </symbol>
+
+    <!-- Guard dog (replaces ape as the explode-hazard look; also used nowhere else) -->
+    <!-- Sly red fox — the player character -->
+    <symbol id="svg-ape" viewBox="0 0 100 100">
+      <g stroke="#7a2d0a" stroke-width="3" stroke-linejoin="round">
+        <!-- bushy tail -->
+        <path d="M78 72 C96 66 98 44 88 36 C92 50 82 58 72 62 Z" fill="#e8541e"/>
+        <!-- hind legs -->
+        <ellipse cx="36" cy="90" rx="11" ry="8" fill="#c7430f"/>
+        <ellipse cx="62" cy="90" rx="11" ry="8" fill="#c7430f"/>
+        <!-- body -->
+        <ellipse cx="50" cy="64" rx="26" ry="24" fill="#e8541e"/>
+        <!-- head -->
+        <ellipse cx="50" cy="32" rx="23" ry="20" fill="#e8541e"/>
+        <!-- ears -->
+        <path d="M30 20 L24 2 L42 14 Z" fill="#e8541e"/>
+        <path d="M70 20 L76 2 L58 14 Z" fill="#e8541e"/>
+      </g>
+      <!-- ear inners -->
+      <path d="M31 17 L28 7 L39 14 Z" fill="#3a1a0a"/>
+      <path d="M69 17 L72 7 L61 14 Z" fill="#3a1a0a"/>
+      <!-- tail tip -->
+      <path d="M86 37 C92 50 83 58 73 62 C84 56 88 48 86 37 Z" fill="#fff"/>
+      <!-- white belly/chest -->
+      <ellipse cx="50" cy="70" rx="15" ry="17" fill="#fff2e6"/>
+      <!-- white muzzle -->
+      <ellipse cx="50" cy="40" rx="13" ry="12" fill="#fff2e6"/>
+      <!-- cheek fur -->
+      <path d="M30 34 L18 40 L31 44 Z" fill="#fff2e6"/>
+      <path d="M70 34 L82 40 L69 44 Z" fill="#fff2e6"/>
+      <!-- eyes (sly, half-closed) -->
+      <path d="M38 30 Q42 26 46 30" stroke="#2a1a0e" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M54 30 Q58 26 62 30" stroke="#2a1a0e" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="42" cy="31" r="2.4" fill="#2a1a0e"/>
+      <circle cx="58" cy="31" r="2.4" fill="#2a1a0e"/>
+      <!-- nose -->
+      <path d="M50 44 l-4 -3 l8 0 Z" fill="#2a1a0e"/>
+      <!-- sly grin -->
+      <path d="M44 48 Q50 53 56 48" stroke="#7a2d0a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Tomato -->
+    <symbol id="svg-tomato" viewBox="0 0 64 64">
+      <circle cx="32" cy="38" r="22" fill="#e8392b" stroke="#b2241a" stroke-width="2"/>
+      <ellipse cx="24" cy="30" rx="6" ry="4" fill="#ff6f5e" opacity="0.7"/>
+      <g fill="#3fa33f" stroke="#2c7a2c" stroke-width="1.5">
+        <path d="M32 18 l-7 -6 l3 8 Z"/>
+        <path d="M32 18 l7 -6 l-3 8 Z"/>
+        <path d="M32 18 l0 -9 l3 7 Z"/>
+        <path d="M32 18 l-3 7 l6 0 Z"/>
+      </g>
+    </symbol>
+
+    <!-- Golden egg -->
+    <symbol id="svg-gold" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="36" rx="19" ry="25" fill="url(#goldgrad)" stroke="#9a7000" stroke-width="2"/>
+      <ellipse cx="25" cy="26" rx="5" ry="8" fill="#fff6c8" opacity="0.85"/>
+      <path d="M20 44 C26 56 40 56 46 44" fill="none" stroke="#c99a00" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+      <!-- sparkle -->
+      <path d="M44 16 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z" fill="#fff6c8"/>
+      <linearGradient id="goldgrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff1a8"/>
+        <stop offset="0.5" stop-color="#ffcf33"/>
+        <stop offset="1" stop-color="#d49a00"/>
+      </linearGradient>
+    </symbol>
+
+    <!-- Hay bush (background foliage) -->
+    <symbol id="svg-bush" viewBox="0 0 160 90">
+      <g stroke="#a9842a" stroke-width="3" stroke-linejoin="round">
+        <ellipse cx="34" cy="60" rx="34" ry="28" fill="#d9bf6a"/>
+        <ellipse cx="126" cy="60" rx="34" ry="28" fill="#d9bf6a"/>
+        <ellipse cx="80" cy="46" rx="44" ry="36" fill="#e8d286"/>
+      </g>
+      <g stroke="#b89a3a" stroke-width="1.4" opacity="0.6">
+        <line x1="50" y1="30" x2="54" y2="60"/>
+        <line x1="80" y1="22" x2="80" y2="60"/>
+        <line x1="108" y1="30" x2="104" y2="60"/>
+      </g>
+    </symbol>
+
+    <!-- Hanging lantern string -->
+    <symbol id="svg-vine" viewBox="0 0 40 220" preserveAspectRatio="none">
+      <path d="M20 0 C14 40 26 70 18 110 C12 150 26 180 20 220" fill="none"
+            stroke="#6e451f" stroke-width="4" stroke-linecap="round"/>
+      <g>
+        <circle cx="12" cy="44" r="7" fill="#ffcf5a" stroke="#c88a1a" stroke-width="2"/>
+        <circle cx="27" cy="88" r="7" fill="#ff8a4a" stroke="#c85a16" stroke-width="2"/>
+        <circle cx="13" cy="134" r="7" fill="#ffcf5a" stroke="#c88a1a" stroke-width="2"/>
+        <circle cx="26" cy="178" r="7" fill="#ff8a4a" stroke="#c85a16" stroke-width="2"/>
+      </g>
+    </symbol>
+
+    <!-- Distant hill -->
+    <symbol id="svg-hill" viewBox="0 0 400 120" preserveAspectRatio="none">
+      <path d="M0 120 C40 40 120 20 200 40 C280 20 360 50 400 120 Z" fill="#c6a24a"/>
+    </symbol>
+
+    <!-- Grass/straw tuft -->
+    <symbol id="svg-grass" viewBox="0 0 60 40">
+      <g fill="#c6a24a" stroke="#a9842a" stroke-width="2" stroke-linejoin="round">
+        <path d="M8 40 C4 26 6 14 2 6 C12 12 14 26 16 40 Z"/>
+        <path d="M20 40 C18 22 22 10 20 2 C28 10 28 26 30 40 Z"/>
+        <path d="M34 40 C34 24 40 12 40 4 C46 14 44 28 44 40 Z"/>
+        <path d="M48 40 C48 26 54 16 58 10 C58 24 54 32 56 40 Z"/>
+      </g>
+    </symbol>
+
+    <!-- Rock -->
+    <symbol id="svg-rock" viewBox="0 0 80 50">
+      <path d="M6 48 C2 36 10 24 24 22 C30 10 54 10 60 24 C76 24 80 40 72 48 Z"
+            fill="#9aa0a8" stroke="#6b7079" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M24 24 C34 20 50 20 58 26" stroke="#c3c8ce" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <ellipse cx="26" cy="40" rx="5" ry="3" fill="#6b7079" opacity="0.5"/>
+    </symbol>
+
+    <!-- Flower -->
+    <symbol id="svg-flower" viewBox="0 0 40 40">
+      <g>
+        <circle cx="20" cy="14" r="7" fill="#ff5fa2"/>
+        <circle cx="10" cy="20" r="7" fill="#ff5fa2"/>
+        <circle cx="30" cy="20" r="7" fill="#ff5fa2"/>
+        <circle cx="14" cy="30" r="7" fill="#ff5fa2"/>
+        <circle cx="26" cy="30" r="7" fill="#ff5fa2"/>
+        <circle cx="20" cy="23" r="6" fill="#ffd23b"/>
+      </g>
+    </symbol>
+
+    <!-- Butterfly (flits across the scene) -->
+    <symbol id="svg-butterfly" viewBox="0 0 48 40">
+      <g class="wing-l">
+        <path d="M24 20 C8 2 0 10 4 20 C0 30 10 38 24 22 Z" fill="#ff8a3c" stroke="#c85a16" stroke-width="2"/>
+        <circle cx="9" cy="14" r="2.5" fill="#fff3c0"/>
+      </g>
+      <g class="wing-r">
+        <path d="M24 20 C40 2 48 10 44 20 C48 30 38 38 24 22 Z" fill="#ff8a3c" stroke="#c85a16" stroke-width="2"/>
+        <circle cx="39" cy="14" r="2.5" fill="#fff3c0"/>
+      </g>
+      <ellipse cx="24" cy="21" rx="2.4" ry="9" fill="#3a2416"/>
+      <path d="M23 12 C20 6 18 6 17 4 M25 12 C28 6 30 6 31 4" stroke="#3a2416" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Bird (flaps across the sky) -->
+    <symbol id="svg-bird" viewBox="0 0 60 40">
+      <ellipse cx="30" cy="24" rx="13" ry="8" fill="#8a5a2a" stroke="#5c3d1e" stroke-width="2"/>
+      <circle cx="42" cy="19" r="6.5" fill="#8a5a2a" stroke="#5c3d1e" stroke-width="2"/>
+      <path d="M47 18 l8 -2 l-6 5 Z" fill="#ffb300" stroke="#c88900" stroke-width="1"/>
+      <circle cx="44" cy="18" r="1.6" fill="#1a2a3a"/>
+      <path d="M20 30 l-10 6 l6 -10 Z" fill="#5c3d1e"/>
+      <g class="bird-wing"><path d="M26 20 C18 6 10 8 6 14 C14 14 20 20 26 24 Z" fill="#a9743f" stroke="#5c3d1e" stroke-width="2"/></g>
+    </symbol>
+
+    <!-- Falling feather (replaces leaf) -->
+    <symbol id="svg-leaf" viewBox="0 0 30 40">
+      <path d="M15 2 C4 12 4 30 15 38 C26 30 26 12 15 2 Z" fill="#fff2e6" stroke="#e0bf8a" stroke-width="2"/>
+      <path d="M15 4 L15 36" stroke="#e0bf8a" stroke-width="1.6"/>
+      <path d="M15 12 l-6 5 M15 20 l6 5 M15 28 l-5 5" stroke="#e0bf8a" stroke-width="1.2"/>
+    </symbol>
+
+    <!-- Lantern post (replaces tiki torch) -->
+    <symbol id="svg-torch" viewBox="0 0 40 120">
+      <!-- wooden pole -->
+      <rect x="16" y="40" width="8" height="80" rx="3" fill="#8a5a2a" stroke="#5c3d1e" stroke-width="2"/>
+      <!-- hook arm -->
+      <path d="M20 40 q0 -8 -8 -8" fill="none" stroke="#5c3d1e" stroke-width="3"/>
+      <!-- lantern cage -->
+      <rect x="4" y="20" width="18" height="22" rx="3" fill="#6e451f" stroke="#4a2d12" stroke-width="2"/>
+      <rect x="7" y="23" width="12" height="16" rx="2" fill="#2a1808"/>
+      <!-- flame -->
+      <g class="flame">
+        <path d="M13 24 C9 30 8 35 13 40 C18 35 17 30 13 24 Z" fill="#ff8a1e"/>
+        <path d="M13 29 C11 33 10 37 13 39 C16 37 15 33 13 29 Z" fill="#ffd23b"/>
+      </g>
+    </symbol>
+
+    <!-- Wooden stand counter / crate -->
+    <symbol id="svg-counter" viewBox="0 0 320 110">
+      <!-- back board -->
+      <rect x="8" y="6" width="304" height="30" rx="4" fill="#b5793b" stroke="#7d4f21" stroke-width="3"/>
+      <!-- 'EGGS' panel -->
+      <rect x="80" y="9" width="160" height="24" rx="3" fill="#fff2cc" stroke="#c69a00" stroke-width="2"/>
+      <text x="160" y="26" font-family="Trebuchet MS, sans-serif" font-size="14" font-weight="900"
+            text-anchor="middle" fill="#8a5a1a">FARM FRESH EGGS</text>
+      <!-- counter top -->
+      <rect x="0" y="40" width="320" height="16" rx="4" fill="#caa15e" stroke="#7d4f21" stroke-width="3"/>
+      <!-- front body with plank seams -->
+      <rect x="10" y="54" width="300" height="54" rx="4" fill="#a9743f" stroke="#7d4f21" stroke-width="3"/>
+      <g stroke="#7d4f21" stroke-width="2" opacity="0.7">
+        <line x1="70" y1="56" x2="70" y2="106"/>
+        <line x1="130" y1="56" x2="130" y2="106"/>
+        <line x1="190" y1="56" x2="190" y2="106"/>
+        <line x1="250" y1="56" x2="250" y2="106"/>
+      </g>
+      <!-- eggs piled on the counter -->
+      <g stroke="#b58a52" stroke-width="1.6">
+        <ellipse cx="128" cy="38" rx="7" ry="9" fill="#fff4e0"/>
+        <ellipse cx="146" cy="38" rx="7" ry="9" fill="#fff4e0"/>
+        <ellipse cx="164" cy="38" rx="7" ry="9" fill="#fff4e0"/>
+        <ellipse cx="137" cy="30" rx="7" ry="9" fill="#fff4e0"/>
+        <ellipse cx="155" cy="30" rx="7" ry="9" fill="#fff4e0"/>
+      </g>
+    </symbol>
+
+    <!-- HUD icons -->
+    <symbol id="svg-heart" viewBox="0 0 24 24">
+      <path d="M12 21 C-6 10 6 -2 12 7 C18 -2 30 10 12 21 Z" fill="#e8392b"/>
+    </symbol>
+    <symbol id="svg-heart-empty" viewBox="0 0 24 24">
+      <path d="M12 21 C-6 10 6 -2 12 7 C18 -2 30 10 12 21 Z" fill="none" stroke="#777" stroke-width="2"/>
+    </symbol>
+    <symbol id="svg-coin" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="#ffcf33" stroke="#c69a00" stroke-width="2"/>
+      <text x="12" y="17" font-size="13" font-weight="900" text-anchor="middle" fill="#8a6a00">$</text>
+    </symbol>
+    <symbol id="svg-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="#fff" stroke="#333" stroke-width="2"/>
+      <path d="M12 7 v6 l4 2" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="trailer">
+  <div id="awning">
+    <div class="stripes"></div>
+    <div id="sign">
+      <div class="title">THE GOLDEN HENHOUSE</div>
+      <div class="sub">A sly fox always knows where the eggs are</div>
+    </div>
+  </div>
+  <div class="rivet-row top" id="rivetsTop"></div>
+  <div class="rivet-row bottom" id="rivetsBottom"></div>
+  <div class="rivet-col left" id="rivetsLeft"></div>
+  <div class="rivet-col right" id="rivetsRight"></div>
+
+  <div id="game">
+    <div id="sun"></div>
+    <!-- clouds injected -->
+    <div id="rays"></div>
+    <div id="hills"></div>
+    <div id="vines"></div>
+    <div id="bushes"></div>
+    <div id="ground"></div>
+    <div id="scenery"></div>
+    <div id="sky-life"></div>
+    <div id="torches"></div>
+    <div id="counter"><svg viewBox="0 0 320 110"><use href="#svg-counter"/></svg></div>
+    <div id="counterTally">TILL: $0</div>
+    <div id="dusk"></div>
+    <div id="vignette"></div>
+
+    <div id="hud">
+      <div class="hud-pill" id="timerPill"><svg class="hud-icon"><use href="#svg-clock"/></svg><span>30</span></div>
+      <div class="hud-pill" id="livesPill"></div>
+      <div class="hud-pill" id="moneyPill"><svg class="hud-icon"><use href="#svg-coin"/></svg><span>$0</span></div>
+      <div class="hud-pill" id="goldPill"><svg class="hud-icon"><use href="#svg-gold"/></svg><span>✖</span></div>
+      <button class="hud-pill" id="mutePill" style="pointer-events:auto;cursor:pointer;border:none;">🔊</button>
+    </div>
+
+    <div id="bonusBanner" class="hidden">
+      <span>🎵 BONUS! Catch roast chicken — dodge tomatoes</span>
+      <div id="bonusBar"><div id="bonusFill"></div></div>
+    </div>
+
+    <div id="orchard"></div>
+
+    <div id="dancer">
+      <svg viewBox="0 0 80 120"><use href="#svg-dancer"/></svg>
+      <div id="dancerCount">7</div>
+    </div>
+
+    <div id="ape"><svg id="apeBody" viewBox="0 0 100 100"><use href="#svg-ape"/></svg></div>
+    <div id="hint">Click eggs in the nests. Move the fox with ← → or mouse.</div>
+    <div id="credit">Developed by Arda Can</div>
+  </div>
+
+  <!-- Start overlay -->
+  <div class="overlay" id="startOverlay">
+    <div class="card">
+      <h1>🦊 The Golden Henhouse 🥚</h1>
+      <p><em>A sly fox always knows where the eggs are.</em></p>
+      <p>You're a sneaky red fox raiding the coop. Snatch eggs from the nests to find loot before the 30-second timer runs out. Grab the <b>golden egg</b> and stash as much cash as you can before the farmer wakes!</p>
+      <div class="legend">
+        <div><svg><use href="#svg-coin"/></svg><b>Money</b> — big cash</div>
+        <div><svg viewBox="0 0 64 64"><use href="#svg-banana"/></svg><b>Fresh egg</b> — small cash</div>
+        <div><svg viewBox="0 0 64 64"><use href="#svg-rotten"/></svg><b>Rotten</b> — a dud</div>
+        <div>💥 <b>Booby-trap</b> — lose a life</div>
+        <div>🕺 <b>Dancing rooster</b> — BONUS round!</div>
+        <div><svg viewBox="0 0 64 64"><use href="#svg-gold"/></svg><b>Golden egg</b> — the prize</div>
+      </div>
+      <p style="font-size:13px;">❤️ 3 lives. Timer keeps ticking while you lie low, but <b>pauses</b> during the dancing bonus round. Find the golden egg <b>and</b> out-earn every other critter.</p>
+      <p id="menuHighScore" style="font-weight:800;color:#9a4a1a;">No high score yet — be the first!</p>
+      <button class="btn" id="startBtn">START GAME</button>
+      <p style="margin-top:14px;font-size:12px;color:#9a4a1a;opacity:0.85;">Developed by <b>Arda Can</b></p>
+    </div>
+  </div>
+
+  <!-- End overlay -->
+  <div class="overlay hidden" id="endOverlay">
+    <div class="card">
+      <h1 id="endTitle">Game Over</h1>
+      <p id="endReason"></p>
+      <h2 id="endScore">$0</h2>
+      <p id="endGold"></p>
+      <p id="endHighScore" style="font-weight:800;color:#9a4a1a;"></p>
+      <button class="btn" id="restartBtn">PLAY AGAIN</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Config ----------
+  var GRID = 24;
+  var TREES = 3;
+  var GAME_TIME = 30;
+  var START_LIVES = 3;
+  var RESPAWN_MS = 2000;
+  var BONUS_MS = 7000;
+
+  var MONEY_VALUE = [50, 75, 100, 150];
+  var SILVER_VALUE = [10, 15, 20];
+  var GOLD_BONUS = 500;
+  var CATCH_VALUE = 40;
+  var TOMATO_PENALTY = 60;
+
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var XLINK = "http://www.w3.org/1999/xlink";
+
+  var state;
+
+  // ---------- Sound engine (Web Audio) ----------
+  var Sound = (function () {
+    var ctx = null, muted = false, musicTimer = null;
+    function ensure() {
+      if (!ctx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+      if (ctx && ctx.state === "suspended") ctx.resume();
+      return ctx;
+    }
+    function tone(freq, dur, type, vol, when) {
+      if (muted) return; var c = ensure(); if (!c) return;
+      var t0 = when || c.currentTime;
+      var osc = c.createOscillator(), g = c.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.2, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g).connect(c.destination); osc.start(t0); osc.stop(t0 + dur + 0.02);
+    }
+    function sweep(f1, f2, dur, type, vol) {
+      if (muted) return; var c = ensure(); if (!c) return;
+      var t0 = c.currentTime, osc = c.createOscillator(), g = c.createGain();
+      osc.type = type || "sawtooth";
+      osc.frequency.setValueAtTime(f1, t0);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(1, f2), t0 + dur);
+      g.gain.setValueAtTime(vol || 0.2, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g).connect(c.destination); osc.start(t0); osc.stop(t0 + dur + 0.02);
+    }
+    function noise(dur, vol) {
+      if (muted) return; var c = ensure(); if (!c) return;
+      var frames = Math.floor(c.sampleRate * dur);
+      var buf = c.createBuffer(1, frames, c.sampleRate), data = buf.getChannelData(0);
+      for (var i = 0; i < frames; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / frames);
+      var src = c.createBufferSource(); src.buffer = buf;
+      var g = c.createGain(); g.gain.setValueAtTime(vol || 0.4, c.currentTime);
+      var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1200;
+      src.connect(lp).connect(g).connect(c.destination); src.start();
+    }
+    var api = {
+      resume: function () { ensure(); },
+      toggleMute: function () { muted = !muted; if (muted) api.stopMusic(); return muted; },
+      money: function () { tone(880,0.08,"square",0.18); var c=ensure(); if(c) tone(1320,0.12,"square",0.16,c.currentTime+0.07); },
+      silver: function () { tone(660,0.1,"triangle",0.14); },
+      rotten: function () { sweep(300,120,0.25,"sawtooth",0.14); },
+      golden: function () { var c=ensure(); if(!c) return; var t=c.currentTime; [523,659,784,1047].forEach(function(f,i){tone(f,0.18,"triangle",0.2,t+i*0.1);}); },
+      peel: function () { tone(500,0.05,"sine",0.08); },
+      explode: function () { noise(0.5,0.5); sweep(200,40,0.5,"sawtooth",0.25); },
+      catchGood: function () { tone(784,0.08,"square",0.16); },
+      tomato: function () { sweep(220,90,0.18,"square",0.2); },
+      lose: function () { var c=ensure(); if(!c) return; var t=c.currentTime; [440,349,262].forEach(function(f,i){tone(f,0.3,"triangle",0.2,t+i*0.18);}); },
+      win: function () { var c=ensure(); if(!c) return; var t=c.currentTime; [523,659,784,1047,1319].forEach(function(f,i){tone(f,0.22,"square",0.18,t+i*0.12);}); },
+      startMusic: function () {
+        if (muted) return; var c = ensure(); if (!c) return;
+        var notes = [262,330,392,330,294,349,440,349], step = 0;
+        function playStep() { if (muted) return; var f = notes[step % notes.length]; tone(f,0.14,"square",0.1); tone(f/2,0.16,"triangle",0.12); step++; }
+        playStep(); musicTimer = setInterval(playStep, 180);
+      },
+      stopMusic: function () { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
+    };
+    return api;
+  })();
+
+  // ---------- Elements ----------
+  var game = document.getElementById("game");
+  var orchard = document.getElementById("orchard");
+  var ape = document.getElementById("ape");
+  var timerPill = document.getElementById("timerPill");
+  var livesPill = document.getElementById("livesPill");
+  var moneyPill = document.getElementById("moneyPill");
+  var goldPill = document.getElementById("goldPill");
+  var bonusBanner = document.getElementById("bonusBanner");
+  var bonusFill = document.getElementById("bonusFill");
+  var dancer = document.getElementById("dancer");
+  var dancerCount = document.getElementById("dancerCount");
+  var counterTally = document.getElementById("counterTally");
+  var dusk = document.getElementById("dusk");
+  var startOverlay = document.getElementById("startOverlay");
+  var endOverlay = document.getElementById("endOverlay");
+
+  // ---------- Decor ----------
+  (function buildDecor() {
+    function fillRivets(el, n) { for (var i=0;i<n;i++){ var r=document.createElement("div"); r.className="rivet"; el.appendChild(r);} }
+    fillRivets(document.getElementById("rivetsTop"), 16);
+    fillRivets(document.getElementById("rivetsBottom"), 16);
+    fillRivets(document.getElementById("rivetsLeft"), 8);
+    fillRivets(document.getElementById("rivetsRight"), 8);
+
+    [{l:"10%",t:"40px",s:1},{l:"66%",t:"26px",s:1.3},{l:"40%",t:"90px",s:0.8}].forEach(function(p){
+      var c=document.createElement("div"); c.className="cloud";
+      c.style.left=p.l; c.style.top=p.t;
+      c.style.width=(60*p.s)+"px"; c.style.height=(24*p.s)+"px";
+      game.insertBefore(c, game.firstChild.nextSibling);
+    });
+
+    // ---- distant hills (two parallax layers) ----
+    var hills = document.getElementById("hills");
+    [{cls:"far", left:"-6%", w:"62%", down:"18%"},
+     {cls:"far", left:"44%", w:"68%", down:"14%"},
+     {cls:"near", left:"-4%", w:"58%", down:"0"},
+     {cls:"near", left:"50%", w:"60%", down:"0"}].forEach(function(h){
+      var s = svgUse("#svg-hill", "0 0 400 120");
+      s.setAttribute("preserveAspectRatio", "none");
+      s.setAttribute("class", h.cls);
+      s.style.left = h.left; s.style.width = h.w; s.style.bottom = h.down;
+      hills.appendChild(s);
+    });
+
+    // ---- hanging lantern strings from the top ----
+    var vines = document.getElementById("vines");
+    [{l:"6%",h:"46%",d:"-0.5s"},{l:"24%",h:"34%",d:"-1.4s"},{l:"50%",h:"52%",d:"-2.1s"},
+     {l:"72%",h:"30%",d:"-0.9s"},{l:"90%",h:"44%",d:"-1.8s"}].forEach(function(v){
+      var wrap = document.createElement("div");
+      wrap.className = "vine";
+      wrap.style.left = v.l; wrap.style.height = v.h; wrap.style.animationDelay = v.d;
+      var s = svgUse("#svg-vine", "0 0 40 220");
+      s.setAttribute("preserveAspectRatio", "none");
+      wrap.appendChild(s);
+      vines.appendChild(wrap);
+    });
+
+    // ---- background hay bales along the tree line ----
+    var bushes = document.getElementById("bushes");
+    [{l:"-3%",w:"26%"},{l:"20%",w:"22%"},{l:"44%",w:"24%"},{l:"66%",w:"22%"},{l:"84%",w:"24%"}].forEach(function(b){
+      var wrap = document.createElement("div");
+      wrap.className = "bush";
+      wrap.style.left = b.l; wrap.style.width = b.w;
+      wrap.appendChild(svgUse("#svg-bush", "0 0 160 90"));
+      bushes.appendChild(wrap);
+    });
+
+    // ---- ground scenery: rocks, straw tufts, flowers ----
+    var scenery = document.getElementById("scenery");
+    function addScenery(sym, vb, left, width, bottom) {
+      var wrap = document.createElement("div");
+      wrap.style.left = left; wrap.style.width = width; wrap.style.bottom = bottom;
+      wrap.appendChild(svgUse(sym, vb));
+      scenery.appendChild(wrap);
+    }
+    addScenery("#svg-rock", "0 0 80 50", "4%", "10%", "2%");
+    addScenery("#svg-rock", "0 0 80 50", "80%", "12%", "6%");
+    addScenery("#svg-grass", "0 0 60 40", "16%", "7%", "4%");
+    addScenery("#svg-grass", "0 0 60 40", "34%", "7%", "9%");
+    addScenery("#svg-grass", "0 0 60 40", "58%", "7%", "3%");
+    addScenery("#svg-grass", "0 0 60 40", "90%", "7%", "11%");
+    addScenery("#svg-flower", "0 0 40 40", "26%", "5%", "7%");
+    addScenery("#svg-flower", "0 0 40 40", "68%", "5%", "10%");
+    addScenery("#svg-flower", "0 0 40 40", "48%", "4.5%", "2%");
+
+    // ---- wildlife: butterflies + a bird ----
+    var skyLife = document.getElementById("sky-life");
+    function addCreature(sym, vb, cls) {
+      var el = document.createElement("div");
+      el.className = cls;
+      el.appendChild(svgUse(sym, vb));
+      skyLife.appendChild(el);
+    }
+    addCreature("#svg-butterfly", "0 0 48 40", "butterfly fly1");
+    addCreature("#svg-butterfly", "0 0 48 40", "butterfly fly2");
+    addCreature("#svg-bird", "0 0 60 40", "bird flyB");
+
+    // ---- lantern posts flanking the coop ----
+    var torches = document.getElementById("torches");
+    [{l:"2%",h:"34%"},{l:"39%",h:"30%"},{l:"95%",h:"34%"}].forEach(function(tp){
+      var wrap = document.createElement("div");
+      wrap.className = "torch";
+      wrap.style.left = tp.l; wrap.style.height = tp.h;
+      var s = svgUse("#svg-torch", "0 0 40 120");
+      wrap.appendChild(s);
+      torches.appendChild(wrap);
+    });
+
+    // ---- gentle falling feathers, forever ----
+    function dropLeaf() {
+      var el = document.createElement("div");
+      el.className = "leaf";
+      el.appendChild(svgUse("#svg-leaf", "0 0 30 40"));
+      el.style.left = (5 + Math.random() * 90) + "%";
+      var scale = 0.7 + Math.random() * 0.8;      // size variation
+      el.style.width = (22 * scale) + "px";
+      el.style.height = (30 * scale) + "px";
+      el.style.opacity = 0.75 + Math.random() * 0.25;
+      var dur = 7 + Math.random() * 5;
+      var fall = game.clientHeight * 0.78;
+      var drift = (Math.random() * 90 - 45);
+      el.style.setProperty("--fall", fall + "px");
+      el.style.setProperty("--drift", drift + "px");
+      el.style.animation = "leafFall " + dur + "s linear forwards";
+      skyLife.appendChild(el);
+      setTimeout(function () { el.remove(); }, dur * 1000 + 200);
+    }
+    setInterval(dropLeaf, 3400);
+    setTimeout(dropLeaf, 900);
+  })();
+
+  // ---------- Helpers ----------
+  function shuffle(arr) { for (var i=arr.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=arr[i];arr[i]=arr[j];arr[j]=t;} return arr; }
+  function pick(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function svgUse(symbolId, viewBox) {
+    var s = document.createElementNS(SVG_NS, "svg");
+    s.setAttribute("viewBox", viewBox || "0 0 64 64");
+    var u = document.createElementNS(SVG_NS, "use");
+    u.setAttributeNS(XLINK, "href", symbolId);
+    u.setAttribute("href", symbolId);
+    s.appendChild(u);
+    return s;
+  }
+
+  // ---------- Deck ----------
+  function buildDeck() {
+    var deck = [];
+    deck.push({ type:"golden" });
+    deck.push({ type:"exploding" });
+    deck.push({ type:"exploding" });
+    deck.push({ type:"dancing" });
+    deck.push({ type:"dancing" });
+    var remaining = GRID - deck.length;
+    for (var i=0;i<remaining;i++) {
+      var r = Math.random();
+      if (r < 0.45) deck.push({ type:"money", value: pick(MONEY_VALUE) });
+      else if (r < 0.75) deck.push({ type:"silver", value: pick(SILVER_VALUE) });
+      else deck.push({ type:"rotten" });
+    }
+    return shuffle(deck);
+  }
+
+  // ---------- Render nests: distribute eggs across coops ----------
+  function renderPile() {
+    orchard.innerHTML = "";
+    // build the coops
+    var trees = [];
+    for (var t=0;t<TREES;t++) {
+      var tree = document.createElement("div");
+      tree.className = "tree";
+      var trunk = svgUse("#svg-palm", "0 0 220 300");
+      trunk.setAttribute("class", "trunk-svg");
+      tree.appendChild(trunk);
+      var bunch = document.createElement("div");
+      bunch.className = "bunch";
+      tree.appendChild(bunch);
+      orchard.appendChild(tree);
+      trees.push(bunch);
+    }
+    // place unopened eggs, round-robin across coops
+    var ti = 0;
+    state.deck.forEach(function (card, idx) {
+      if (card.opened) return;
+      var btn = document.createElement("button");
+      btn.className = "banana";
+      btn.setAttribute("aria-label", "Unopened egg");
+      btn.dataset.idx = idx;
+      btn.appendChild(svgUse("#svg-banana", "0 0 64 64"));
+      // random slight stagger so they don't sway in lockstep
+      btn.style.animationDelay = (Math.random() * -2.6) + "s";
+      btn.addEventListener("click", function () { peel(idx, btn); });
+      trees[ti % TREES].appendChild(btn);
+      ti++;
+    });
+  }
+
+  function reshuffleUnopened() {
+    var unopened = state.deck.filter(function (c){ return !c.opened; });
+    shuffle(unopened);
+    var k = 0;
+    for (var i=0;i<state.deck.length;i++) if (!state.deck[i].opened) state.deck[i] = unopened[k++];
+    renderPile();
+  }
+
+  // ---------- Float text ----------
+  function floatText(el, text, color) {
+    var rect = el.getBoundingClientRect(), gRect = game.getBoundingClientRect();
+    var f = document.createElement("div");
+    f.className = "reveal-float"; f.textContent = text; f.style.color = color || "#fff";
+    f.style.left = (rect.left - gRect.left + rect.width/2 - 20) + "px";
+    f.style.top = (rect.top - gRect.top) + "px";
+    game.appendChild(f);
+    setTimeout(function(){ f.remove(); }, 1000);
+  }
+
+  // ---------- Rotten egg drops to the ground ----------
+  function dropRotten(fromEl) {
+    var rect = fromEl.getBoundingClientRect(), gRect = game.getBoundingClientRect();
+    var startLeft = rect.left - gRect.left + rect.width / 2 - 32;
+    var startTop = rect.top - gRect.top + rect.height / 2 - 32;
+    var groundTop = game.clientHeight - 46;       // rest just above the bottom
+    var dropDist = Math.max(0, groundTop - startTop);
+
+    var el = document.createElement("div");
+    el.className = "rotten-drop";
+    el.style.left = startLeft + "px";
+    el.style.top = startTop + "px";
+    el.style.setProperty("--drop", dropDist + "px");
+    el.appendChild(svgUse("#svg-rotten", "0 0 64 64"));
+    game.appendChild(el);
+
+    // splat shadow on the ground where it lands
+    var splat = document.createElement("div");
+    splat.className = "splat";
+    splat.style.left = (startLeft - 2) + "px";
+    splat.style.top = (groundTop + 44) + "px";
+    game.appendChild(splat);
+
+    setTimeout(function () { el.remove(); }, 1500);
+    setTimeout(function () { splat.remove(); }, 2800);
+  }
+
+  // ---------- Snatch egg ----------
+  function peel(idx, btn) {
+    if (!state.running || state.paused || state.bonusActive) return;
+    var card = state.deck[idx];
+    if (card.opened) return;
+    card.opened = true;
+    btn.disabled = true;
+    btn.classList.add("peeling");
+    Sound.peel();
+    apeReact();
+    setTimeout(function(){ btn.remove(); }, 440);
+
+    switch (card.type) {
+      case "money":  addMoney(card.value); floatText(btn, "+$"+card.value, "#1e8c3a"); Sound.money(); break;
+      case "silver": addMoney(card.value); floatText(btn, "+$"+card.value+" 🥚", "#8a5a2a"); Sound.silver(); break;
+      case "rotten": floatText(btn, "rotten! dud", "#6b6b2a"); dropRotten(btn); Sound.rotten(); break;
+      case "golden":
+        state.foundGold = true; addMoney(GOLD_BONUS);
+        floatText(btn, "GOLDEN! +$"+GOLD_BONUS, "#d4a800");
+        updateHUD(); bigFlash("🏆 GOLDEN EGG! 🏆"); Sound.golden(); break;
+      case "exploding": floatText(btn, "💥 TRAP!", "#c0392b"); Sound.explode(); loseLife(); break;
+      case "dancing": floatText(btn, "🕺 CLUCK!", "#e8541e"); startBonusRound(); break;
+    }
+    updateHUD();
+    checkPileEmpty();
+  }
+
+  function checkPileEmpty() {
+    var anyLeft = state.deck.some(function(c){ return !c.opened; });
+    if (!anyLeft && state.running) endGame("You cleaned out every nest!");
+  }
+
+  function apeReact() {
+    ape.classList.remove("hopping");
+    void ape.offsetWidth;
+    ape.classList.add("hopping");
+    setTimeout(function(){ ape.classList.remove("hopping"); }, 220);
+  }
+
+  function bigFlash(text) {
+    var f = document.createElement("div");
+    f.textContent = text;
+    f.style.cssText = "position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);z-index:55;font-size:36px;font-weight:900;color:#d4a800;text-shadow:0 3px 10px rgba(0,0,0,0.5);pointer-events:none;animation:floatUp 1.4s ease forwards;";
+    game.appendChild(f);
+    setTimeout(function(){ f.remove(); }, 1400);
+  }
+
+  // ---------- Money / lives ----------
+  function addMoney(v) { state.money += v; }
+
+  function loseLife() {
+    state.lives--;
+    updateHUD();
+    if (state.lives <= 0) { endGame("The farmer caught you red-pawed! 💥"); return; }
+    state.paused = true;
+    ape.classList.add("respawning");
+    game.classList.add("shake");
+    setTimeout(function(){ game.classList.remove("shake"); }, 600);
+    setTimeout(function(){ state.paused = false; ape.classList.remove("respawning"); }, RESPAWN_MS);
+  }
+
+  // ---------- HUD ----------
+  function updateHUD() {
+    timerPill.querySelector("span").textContent = state.time;
+    if (state.time <= 10) timerPill.classList.add("low"); else timerPill.classList.remove("low");
+
+    var hearts = "";
+    for (var i=0;i<START_LIVES;i++) hearts += '<svg class="hud-icon"><use href="'+(i<state.lives?"#svg-heart":"#svg-heart-empty")+'"/></svg>';
+    livesPill.innerHTML = hearts;
+
+    moneyPill.querySelector("span").textContent = "$" + state.money;
+    goldPill.querySelector("span").textContent = state.foundGold ? "✓" : "✖";
+    if (counterTally) counterTally.textContent = "TILL: $" + state.money;
+  }
+
+  // ---------- Timer ----------
+  function tick() {
+    if (!state.running) return;
+    state.time--;
+    updateHUD();
+    updateDusk();
+    if (state.time <= 0) endGame("Time's up! The farmer's awake ⏱");
+  }
+
+  // dusk deepens over the final stretch of the round
+  function updateDusk() {
+    if (!dusk) return;
+    var DUSK_START = 15; // seconds remaining when it starts
+    var t = state.time;
+    var amt = t >= DUSK_START ? 0 : Math.min(1, (DUSK_START - t) / DUSK_START);
+    dusk.style.opacity = amt;
+  }
+
+  // ---------- Fox movement ----------
+  var pressed = {};
+  function moveApe() {
+    if (!state.running) return;
+    if (pressed.left) state.apeX -= 9;
+    if (pressed.right) state.apeX += 9;
+    clampApe();
+    requestAnimationFrame(moveApe);
+  }
+  function clampApe() {
+    var w = game.clientWidth;
+    state.apeX = Math.max(4, Math.min(w - 96, state.apeX));
+    ape.style.left = state.apeX + "px";
+    ape.style.transform = "translateX(0)";
+    applyParallax(w);
+  }
+
+  // subtle parallax: background layers drift opposite the fox
+  var pHills = document.getElementById("hills");
+  var pBushes = document.getElementById("bushes");
+  var pVines = document.getElementById("vines");
+  function applyParallax(w) {
+    var center = (state.apeX + 46) - w / 2;      // px from screen center
+    var norm = center / (w / 2);                  // -1 .. 1
+    if (pHills)  pHills.style.transform  = "translateX(" + (-norm * 10) + "px)";
+    if (pBushes) pBushes.style.transform = "translateX(" + (-norm * 18) + "px)";
+    if (pVines)  pVines.style.transform  = "translateX(" + (-norm * 6) + "px)";
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { pressed.left = true; useLeftOffset(); }
+    if (e.key === "ArrowRight") { pressed.right = true; useLeftOffset(); }
+  });
+  document.addEventListener("keyup", function (e) {
+    if (e.key === "ArrowLeft") pressed.left = false;
+    if (e.key === "ArrowRight") pressed.right = false;
+  });
+  var usingLeftPos = false;
+  function useLeftOffset() {
+    if (!usingLeftPos) {
+      usingLeftPos = true;
+      state.apeX = game.clientWidth/2 - 46;
+      ape.style.transform = "translateX(0)";
+      ape.style.left = state.apeX + "px";
+    }
+  }
+  game.addEventListener("mousemove", function (e) {
+    if (!state.running) return;
+    usingLeftPos = true;
+    var gRect = game.getBoundingClientRect();
+    state.apeX = e.clientX - gRect.left - 46;
+    clampApe();
+  });
+
+  // ---------- Bonus round ----------
+  function startBonusRound() {
+    if (state.bonusActive) return;
+    state.bonusActive = true;
+    bonusBanner.classList.remove("hidden");
+    bonusFill.style.transition = "none";
+    bonusFill.style.width = "100%";
+    void bonusFill.offsetWidth;
+    bonusFill.style.transition = "width " + BONUS_MS + "ms linear";
+    bonusFill.style.width = "0%";
+    game.classList.add("shake");
+    setTimeout(function(){ game.classList.remove("shake"); }, 600);
+    Sound.startMusic();
+    reshuffleUnopened();
+    useLeftOffset();
+
+    // dancing-rooster host with a live countdown
+    var secsLeft = Math.round(BONUS_MS / 1000);
+    dancer.classList.add("show");
+    dancerCount.textContent = secsLeft;
+    var countdownId = setInterval(function () {
+      secsLeft--;
+      dancerCount.textContent = Math.max(0, secsLeft);
+    }, 1000);
+
+    var fallers = [];
+    var spawnInterval = setInterval(function(){ if (state.running) spawnFaller(fallers); }, 430);
+
+    var animId;
+    function animateFallers() {
+      var apeBottom = game.clientHeight - 2;
+      var mx = state.apeX + 46;
+      for (var i=fallers.length-1;i>=0;i--) {
+        var f = fallers[i];
+        f.y += f.speed;
+        f.el.style.top = f.y + "px";
+        if (f.y > apeBottom - 92 && f.y < apeBottom + 10) {
+          if (Math.abs(f.x - mx) < 50) {
+            if (f.kind === "bread") { addMoney(CATCH_VALUE); floatText(f.el, "+$"+CATCH_VALUE, "#1e8c3a"); Sound.catchGood(); }
+            else { state.money = Math.max(0, state.money - TOMATO_PENALTY); floatText(f.el, "-$"+TOMATO_PENALTY, "#c0392b"); Sound.tomato();
+              game.classList.add("shake"); setTimeout(function(){ game.classList.remove("shake"); }, 300); }
+            updateHUD(); f.el.remove(); fallers.splice(i,1); continue;
+          }
+        }
+        if (f.y > game.clientHeight + 40) { f.el.remove(); fallers.splice(i,1); }
+      }
+      if (state.bonusActive && state.running) animId = requestAnimationFrame(animateFallers);
+    }
+    animId = requestAnimationFrame(animateFallers);
+
+    setTimeout(function(){
+      state.bonusActive = false;
+      clearInterval(spawnInterval);
+      clearInterval(countdownId);
+      cancelAnimationFrame(animId);
+      bonusBanner.classList.add("hidden");
+      dancer.classList.remove("show");
+      Sound.stopMusic();
+      fallers.forEach(function(f){ f.el.remove(); });
+      fallers.length = 0;
+    }, BONUS_MS);
+  }
+
+  function spawnFaller(fallers) {
+    var isTomato = Math.random() < 0.4;
+    var el = document.createElement("div");
+    el.className = "faller";
+    el.appendChild(svgUse(isTomato ? "#svg-tomato" : "#svg-bread", "0 0 64 64"));
+    var x = 20 + Math.random() * (game.clientWidth - 70);
+    el.style.left = x + "px";
+    el.style.top = "40px";
+    game.appendChild(el);
+    fallers.push({ el: el, x: x + 27, y: 40, speed: 3 + Math.random()*3, kind: isTomato ? "tomato" : "bread" });
+  }
+
+  // ---------- Lifecycle ----------
+  function startGame() {
+    state = {
+      deck: buildDeck(), money: 0, lives: START_LIVES, time: GAME_TIME,
+      foundGold: false, running: true, paused: false, bonusActive: false,
+      apeX: game.clientWidth/2 - 46
+    };
+    usingLeftPos = false;
+    ape.style.left = "";
+    ape.style.transform = "translateX(-50%)";
+    ape.classList.remove("respawning");
+    bonusBanner.classList.add("hidden");
+    startOverlay.classList.add("hidden");
+    endOverlay.classList.add("hidden");
+    if (dusk) dusk.style.opacity = 0;
+
+    renderPile();
+    updateHUD();
+
+    if (state.timerId) clearInterval(state.timerId);
+    state.timerId = setInterval(function(){ if (state.running && !state.bonusActive) tick(); }, 1000);
+    requestAnimationFrame(moveApe);
+  }
+
+  function endGame(reason) {
+    state.running = false;
+    state.bonusActive = false;
+    clearInterval(state.timerId);
+    bonusBanner.classList.add("hidden");
+    Sound.stopMusic();
+    var leftovers = document.querySelectorAll(".faller");
+    leftovers.forEach(function(n){ n.remove(); });
+
+    var title = document.getElementById("endTitle");
+    var reasonEl = document.getElementById("endReason");
+    var scoreEl = document.getElementById("endScore");
+    var goldEl = document.getElementById("endGold");
+    var hiEl = document.getElementById("endHighScore");
+
+    if (state.foundGold) {
+      title.textContent = "🏆 WINNER! 🏆";
+      goldEl.textContent = "You snatched the golden egg! Strut that score.";
+      Sound.win();
+    } else {
+      title.textContent = "Game Over";
+      goldEl.textContent = "No golden egg this time — it's still tucked in a nest.";
+      Sound.lose();
+    }
+    reasonEl.textContent = reason;
+    scoreEl.textContent = "Final Score: $" + state.money;
+
+    var hs = HighScore.get();
+    if (state.money > hs.score) {
+      HighScore.set(state.money, state.foundGold);
+      hiEl.innerHTML = "🎉 NEW HIGH SCORE! 🎉";
+    } else {
+      hiEl.innerHTML = "🏅 Best: $" + hs.score + (hs.gold ? " 🏆" : "");
+    }
+    updateMenuHighScore();
+    endOverlay.classList.remove("hidden");
+  }
+
+  // ---------- High score ----------
+  var HighScore = (function () {
+    var KEY = "goldenHenhouseHighScore";
+    function read() {
+      try { var raw = localStorage.getItem(KEY); if (!raw) return { score:0, gold:false };
+        var o = JSON.parse(raw); return { score:o.score||0, gold:!!o.gold }; }
+      catch (e) { return { score:0, gold:false }; }
+    }
+    return { get: read, set: function (score, gold) { try { localStorage.setItem(KEY, JSON.stringify({score:score,gold:!!gold})); } catch(e){} } };
+  })();
+
+  function updateMenuHighScore() {
+    var el = document.getElementById("menuHighScore"); if (!el) return;
+    var hs = HighScore.get();
+    el.innerHTML = hs.score > 0 ? ("🏅 High Score: $" + hs.score + (hs.gold ? " 🏆" : "")) : "No high score yet — be the first!";
+  }
+
+  // ---------- Buttons ----------
+  function beginFromGesture() { Sound.resume(); startGame(); }
+  document.getElementById("startBtn").addEventListener("click", beginFromGesture);
+  document.getElementById("restartBtn").addEventListener("click", beginFromGesture);
+  var mutePill = document.getElementById("mutePill");
+  mutePill.addEventListener("click", function(){ var m = Sound.toggleMute(); mutePill.textContent = m ? "🔇" : "🔊"; });
+
+  updateMenuHighScore();
+
+})();
+</script>
+</body>
+</html>
